@@ -55,8 +55,32 @@ int main(int argc, char **argv) {
   int clien_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
   std::cout << "Client connected\n";
   
-  send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 25, 0);
+  char buffer[1024];
 
+  int req = recv(clien_socket, buffer, sizeof(buffer), 0);
+  if(req > 0){
+    string s = "";
+    for(int i = 0; i < req; ++i){
+        int start = 0;
+        if(buffer[i] == " "){
+            start = i;
+        }
+    }
+    for(int i = start+1; i < req; ++i){
+        int end = 0;
+        if(buffer[i] == " "){
+            end = i;
+        }
+    }
+    s.append(buffer + start, end - start + 1);
+    if(s == "http://localhost:4221"){
+        send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 25, 0);
+    }else{
+        send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 25, 0);
+    }
+  }else{
+      send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 25, 0);
+  }
   close(clien_socket);
 
   close(server_fd);
