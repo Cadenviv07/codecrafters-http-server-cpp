@@ -74,14 +74,14 @@ int main(int argc, char **argv) {
             break;
         }
     }
-    s.append(buffer + start + 1, end - start);
-    if(s == "/index.html"){
-        send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 25, 0);
+    s.append(buffer + start + 1, end - start - 1);
+    if(s == "/"){
+        send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 50, 0);
     }else{
-        send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 25, 0);
+        send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 50, 0);
     }
   }else{
-      send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 25, 0);
+      send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 50, 0);
   }
   close(clien_socket);
 
