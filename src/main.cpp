@@ -60,20 +60,22 @@ int main(int argc, char **argv) {
   int req = recv(clien_socket, buffer, sizeof(buffer), 0);
   if(req > 0){
     string s = "";
+    int start = 0;
     for(int i = 0; i < req; ++i){
-        int start = 0;
-        if(buffer[i] == " "){
+        if(buffer[i] == ' '){
             start = i;
+            break;
         }
     }
+    int end = start +1;
     for(int i = start+1; i < req; ++i){
-        int end = 0;
-        if(buffer[i] == " "){
+        if(buffer[i] == ' '){
             end = i;
+            break;
         }
     }
-    s.append(buffer + start, end - start + 1);
-    if(s == "http://localhost:4221"){
+    s.append(buffer + start + 1, end - start);
+    if(s == "/index.html"){
         send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 25, 0);
     }else{
         send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 25, 0);
