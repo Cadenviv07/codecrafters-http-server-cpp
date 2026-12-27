@@ -59,7 +59,7 @@ int main(int argc, char **argv) {
 
   int req = recv(clien_socket, buffer, sizeof(buffer), 0);
   if(req > 0){
-    string s = "";
+    std::string s = "";
     int start = 0;
     for(int i = 0; i < req; ++i){
         if(buffer[i] == ' '){
