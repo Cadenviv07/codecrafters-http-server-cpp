@@ -75,8 +75,19 @@ int main(int argc, char **argv) {
         }
     }
     s.append(buffer + start + 1, end - start - 1);
-    if(s == "/"){
-        send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 50, 0);
+    if(s.find("/") != std::string::npos){
+        if(s.find("/echo") != std::string::npos){
+            size_t pos = s.find("/echo");
+
+            std::string b = s.substr(pos + 1);
+            size_t length = b.length();
+            std::string response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + std::to_string(length) + "\r\n\r\n" + b;
+            send(clien_socket, data(response), 50 , 0); 
+        }else if (s == "/"){
+            send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 50, 0);
+        }else{
+            send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 50, 0);
+        }
     }else{
         send(clien_socket, "HTTP/1.1 404 Not Found\r\n\r\n", 50, 0);
     }
