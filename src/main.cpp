@@ -60,6 +60,7 @@ int main(int argc, char **argv) {
   int req = recv(clien_socket, buffer, sizeof(buffer), 0);
   if(req > 0){
     std::string s = "";
+    std::string reqBody = "";
     int start = 0;
     for(int i = 0; i < req; ++i){
         if(buffer[i] == ' '){
@@ -74,6 +75,10 @@ int main(int argc, char **argv) {
             break;
         }
     }
+    for(int i = 0; i < req; ++i){
+        reqBody = reqBody + buffer[i];
+    }
+
     s.append(buffer + start + 1, end - start - 1);
     if(s.find("/") != std::string::npos){
         if(s.find("/echo") != std::string::npos){
@@ -82,7 +87,13 @@ int main(int argc, char **argv) {
             std::string b = s.substr(pos + 6);
             size_t length = b.length();
             std::string response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + std::to_string(length) + "\r\n\r\n" + b;
-            send(clien_socket, data(response), response.length() , 0); 
+            send(clien_socket, data(response), response.length() , 0);
+        }else if(s.find("/user-agent") != std::string::npos){
+            std::string agent = ""; 
+            agent.append(buffer + reqBody.find("User-Agent:") + 12, reqBody.find("\r\n", reqBody.find("User-Agent:")) -reqBody.find("User-Agent:") - 12);
+            std::string response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + std::to_string(agent.length()) + "\r\n\r\n" + agent;
+           send(clien_socket, data(response), response.length(), 0); 
+        
         }else if (s == "/"){
             send(clien_socket, "HTTP/1.1 200 OK\r\n\r\n", 50, 0);
         }else{
